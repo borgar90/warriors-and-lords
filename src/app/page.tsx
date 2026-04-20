@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { type Faction, useGameStore } from "@/lib/useGameStore";
 import CombatOverlay from "./components/CombatOverlay";
+import { NpcAvatar, getNpcAvatarSrc } from "./components/NpcAvatar";
 
 function displayFactionName(faction: Faction): string {
   return faction === "VIKINGS" ? "Vikings" : "Holymen";
@@ -713,46 +714,56 @@ export default function Home() {
             {state.rivals.map((rival) => (
               <div
                 key={rival.id}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-slate-900">
-                    {rival.name} - Lv {rival.level} {displayFactionName(rival.faction)}
-                  </p>
-                  <button
-                    onClick={() => void runAction("PVP_CHALLENGE", { rivalId: rival.id })}
-                    disabled={busy || actionsBlockedByJail}
-                    className="rounded-md border border-slate-300 px-3 py-1 text-xs text-slate-900 hover:bg-slate-100 disabled:opacity-60"
-                  >
-                    Challenge
-                  </button>
-                </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={1}
-                    value={offerWageById[rival.id] ?? String(Math.max(8, rival.level * 3))}
-                    onChange={(e) =>
-                      setOfferWageById((prev) => ({
-                        ...prev,
-                        [rival.id]: e.target.value,
-                      }))
-                    }
-                    className="w-24 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900"
-                  />
-                  <button
-                    onClick={() =>
-                      void runAction("OFFER_EMPLOYMENT", {
-                        targetType: "RIVAL",
-                        targetId: rival.id,
-                        wagePerDay: getOfferWage(rival.id, rival.level),
-                      })
-                    }
-                    disabled={busy || actionsBlockedByJail}
-                    className="rounded-md bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
-                  >
-                    Offer Job
-                  </button>
+                <div className="flex gap-3">
+                  <NpcAvatar name={rival.name} size={72} className="shrink-0 border-slate-200" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm text-slate-900">
+                          {rival.name} - Lv {rival.level} {displayFactionName(rival.faction)}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {getNpcAvatarSrc(rival.name) ? "Known rival portrait" : "Portrait pending"}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => void runAction("PVP_CHALLENGE", { rivalId: rival.id })}
+                        disabled={busy || actionsBlockedByJail}
+                        className="rounded-md border border-slate-300 px-3 py-1 text-xs text-slate-900 hover:bg-slate-100 disabled:opacity-60"
+                      >
+                        Challenge
+                      </button>
+                    </div>
+                    <div className="mt-2 flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        value={offerWageById[rival.id] ?? String(Math.max(8, rival.level * 3))}
+                        onChange={(e) =>
+                          setOfferWageById((prev) => ({
+                            ...prev,
+                            [rival.id]: e.target.value,
+                          }))
+                        }
+                        className="w-24 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900"
+                      />
+                      <button
+                        onClick={() =>
+                          void runAction("OFFER_EMPLOYMENT", {
+                            targetType: "RIVAL",
+                            targetId: rival.id,
+                            wagePerDay: getOfferWage(rival.id, rival.level),
+                          })
+                        }
+                        disabled={busy || actionsBlockedByJail}
+                        className="rounded-md bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
+                      >
+                        Offer Job
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
@@ -815,81 +826,91 @@ export default function Home() {
                 {teamMembers.map((member) => (
                   <div
                     key={member.id}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm text-slate-900">
-                        {member.name} • Lv {member.level} • {displayFactionName(member.faction)}
-                      </p>
-                      <span className="text-xs text-slate-500">{member.wagePerDay}g/day</span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                      <span className="rounded bg-white px-2 py-0.5">Combat {member.combatSkill}</span>
-                      <span className="rounded bg-white px-2 py-0.5">Worker {member.workerSkill}</span>
-                      <span className="rounded bg-white px-2 py-0.5">HP {member.health}/{member.maxHealth}</span>
-                      <span
-                        className={`rounded px-2 py-0.5 ${
-                          member.status === "ACTIVE"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        }`}
-                      >
-                        {member.status === "ACTIVE"
-                          ? "Active"
-                          : `Wounded (${secondsUntil(member.woundedUntil ?? state.now, state.now)}s)`}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <button
-                        onClick={() =>
-                          void runAction("ASSIGN_TEAM_MEMBER", {
-                            memberId: member.id,
-                            role: "PASSIVE_INCOME",
-                          })
-                        }
-                        disabled={busy || actionsBlockedByJail}
-                        className={`rounded-md px-2 py-1 text-xs font-semibold ${
-                          member.role === "PASSIVE_INCOME"
-                            ? "bg-emerald-600 text-white"
-                            : "border border-slate-300 text-slate-900 hover:bg-slate-100"
-                        }`}
-                      >
-                        Passive Income
-                      </button>
-                      <button
-                        onClick={() =>
-                          void runAction("ASSIGN_TEAM_MEMBER", {
-                            memberId: member.id,
-                            role: "MILITARY_TRAINING",
-                          })
-                        }
-                        disabled={busy || actionsBlockedByJail}
-                        className={`rounded-md px-2 py-1 text-xs font-semibold ${
-                          member.role === "MILITARY_TRAINING"
-                            ? "bg-sky-600 text-white"
-                            : "border border-slate-300 text-slate-900 hover:bg-slate-100"
-                        }`}
-                      >
-                        Military Training
-                      </button>
-                      <button
-                        onClick={() => void runAction("TOGGLE_TEAM_COMBAT_READY", { memberId: member.id })}
-                        disabled={busy || actionsBlockedByJail || member.status !== "ACTIVE"}
-                        className={`rounded-md px-2 py-1 text-xs font-semibold ${
-                          member.combatReady
-                            ? "bg-indigo-600 text-white"
-                            : "border border-slate-300 text-slate-900 hover:bg-slate-100"
-                        } disabled:opacity-50`}
-                      >
-                        {member.combatReady ? "Combat Ready" : "Reserve"}
-                      </button>
-                      <button
-                        onClick={() => void runAction("RELEASE_TEAM_MEMBER", { memberId: member.id })}
-                        disabled={busy || actionsBlockedByJail}
-                        className="ml-auto rounded-md border border-rose-400/60 px-2 py-1 text-xs text-rose-300 hover:bg-rose-900/30"
-                      >
-                        Release
-                      </button>
+                    <div className="flex gap-3">
+                      <NpcAvatar name={member.name} size={72} className="shrink-0 border-slate-200" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-sm text-slate-900">
+                              {member.name} • Lv {member.level} • {displayFactionName(member.faction)}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {getNpcAvatarSrc(member.name) ? "Portrait available" : "Portrait pending"}
+                            </p>
+                          </div>
+                          <span className="text-xs text-slate-500">{member.wagePerDay}g/day</span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                          <span className="rounded bg-white px-2 py-0.5">Combat {member.combatSkill}</span>
+                          <span className="rounded bg-white px-2 py-0.5">Worker {member.workerSkill}</span>
+                          <span className="rounded bg-white px-2 py-0.5">HP {member.health}/{member.maxHealth}</span>
+                          <span
+                            className={`rounded px-2 py-0.5 ${
+                              member.status === "ACTIVE"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-amber-100 text-amber-700"
+                            }`}
+                          >
+                            {member.status === "ACTIVE"
+                              ? "Active"
+                              : `Wounded (${secondsUntil(member.woundedUntil ?? state.now, state.now)}s)`}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={() =>
+                              void runAction("ASSIGN_TEAM_MEMBER", {
+                                memberId: member.id,
+                                role: "PASSIVE_INCOME",
+                              })
+                            }
+                            disabled={busy || actionsBlockedByJail}
+                            className={`rounded-md px-2 py-1 text-xs font-semibold ${
+                              member.role === "PASSIVE_INCOME"
+                                ? "bg-emerald-600 text-white"
+                                : "border border-slate-300 text-slate-900 hover:bg-slate-100"
+                            }`}
+                          >
+                            Passive Income
+                          </button>
+                          <button
+                            onClick={() =>
+                              void runAction("ASSIGN_TEAM_MEMBER", {
+                                memberId: member.id,
+                                role: "MILITARY_TRAINING",
+                              })
+                            }
+                            disabled={busy || actionsBlockedByJail}
+                            className={`rounded-md px-2 py-1 text-xs font-semibold ${
+                              member.role === "MILITARY_TRAINING"
+                                ? "bg-sky-600 text-white"
+                                : "border border-slate-300 text-slate-900 hover:bg-slate-100"
+                            }`}
+                          >
+                            Military Training
+                          </button>
+                          <button
+                            onClick={() => void runAction("TOGGLE_TEAM_COMBAT_READY", { memberId: member.id })}
+                            disabled={busy || actionsBlockedByJail || member.status !== "ACTIVE"}
+                            className={`rounded-md px-2 py-1 text-xs font-semibold ${
+                              member.combatReady
+                                ? "bg-indigo-600 text-white"
+                                : "border border-slate-300 text-slate-900 hover:bg-slate-100"
+                            } disabled:opacity-50`}
+                          >
+                            {member.combatReady ? "Combat Ready" : "Reserve"}
+                          </button>
+                          <button
+                            onClick={() => void runAction("RELEASE_TEAM_MEMBER", { memberId: member.id })}
+                            disabled={busy || actionsBlockedByJail}
+                            className="ml-auto rounded-md border border-rose-400/60 px-2 py-1 text-xs text-rose-300 hover:bg-rose-900/30"
+                          >
+                            Release
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -908,40 +929,48 @@ export default function Home() {
                 {recruitProspects.map((prospect) => (
                   <div
                     key={prospect.id}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3"
                   >
-                    <p className="text-sm text-slate-900">
-                      {prospect.name} • Lv {prospect.level} • {displayFactionName(prospect.faction)}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Offer expires in {secondsUntil(prospect.availableUntil, state.now)}s
-                    </p>
-                    <div className="mt-2 flex items-center gap-2">
-                      <input
-                        type="number"
-                        min={1}
-                        value={offerWageById[prospect.id] ?? String(Math.max(6, prospect.level * 2))}
-                        onChange={(e) =>
-                          setOfferWageById((prev) => ({
-                            ...prev,
-                            [prospect.id]: e.target.value,
-                          }))
-                        }
-                        className="w-24 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900"
-                      />
-                      <button
-                        onClick={() =>
-                          void runAction("OFFER_EMPLOYMENT", {
-                            targetType: "PROSPECT",
-                            targetId: prospect.id,
-                            wagePerDay: getOfferWage(prospect.id, prospect.level),
-                          })
-                        }
-                        disabled={busy || actionsBlockedByJail}
-                        className="rounded-md bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
-                      >
-                        Offer Contract
-                      </button>
+                    <div className="flex gap-3">
+                      <NpcAvatar name={prospect.name} size={72} className="shrink-0 border-slate-200" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm text-slate-900">
+                          {prospect.name} • Lv {prospect.level} • {displayFactionName(prospect.faction)}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {getNpcAvatarSrc(prospect.name) ? "Known prospect portrait" : "Portrait pending"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Offer expires in {secondsUntil(prospect.availableUntil, state.now)}s
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <input
+                            type="number"
+                            min={1}
+                            value={offerWageById[prospect.id] ?? String(Math.max(6, prospect.level * 2))}
+                            onChange={(e) =>
+                              setOfferWageById((prev) => ({
+                                ...prev,
+                                [prospect.id]: e.target.value,
+                              }))
+                            }
+                            className="w-24 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900"
+                          />
+                          <button
+                            onClick={() =>
+                              void runAction("OFFER_EMPLOYMENT", {
+                                targetType: "PROSPECT",
+                                targetId: prospect.id,
+                                wagePerDay: getOfferWage(prospect.id, prospect.level),
+                              })
+                            }
+                            disabled={busy || actionsBlockedByJail}
+                            className="rounded-md bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
+                          >
+                            Offer Contract
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}
