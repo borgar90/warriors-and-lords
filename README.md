@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Warriors and Lords MVP
 
-## Getting Started
+Warriors and Lords is a browser-based faction RPG management game with combat, economy, recruitment, team management, PvP, and progression systems.
 
-First, run the development server:
+This repository contains the current playable MVP implementation.
+
+## Documentation
+
+- As-is detailed scope: [README_SCOPE.md](README_SCOPE.md)
+- Short synopsis: [README_SYNOPSIS.md](README_SYNOPSIS.md)
+
+## Current Feature Snapshot
+
+- Account registration, login, logout, and authenticated session loading.
+- Character creation with faction choice and stat allocation.
+- Core progression loop: work, train, rest, crime, PvE, and PvP challenge actions.
+- Faction-oriented gameplay with visible faction bonuses.
+- Interactive PvE combat overlay with terrain, action selection, and target zones.
+- Intimidation/yield behavior in combat outcomes.
+- Team system with wage-based hiring, role assignment, release, and roster management.
+- Team member combat integration with individual stats, injuries, recovery, and death risk.
+- Passive economy and role-based growth for assigned team members.
+- Inventory, equipment, shop purchases, and sell flow.
+- Daily objectives and leaderboard views.
+- Event log and menu-driven dashboard UI.
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19 + TypeScript
+- Zustand state management
+- Zod request validation
+- Prisma + PostgreSQL
+- Jest for tests
+- ESLint for linting
+- Docker Compose for local app + database stack
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+- Docker Desktop (optional, for containerized run)
+
+### Install
+
+```bash
+npm install
+```
+
+### Run in development mode
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App URL: http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Run with Docker (app + PostgreSQL)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run docker:up
+```
 
-## Learn More
+Stop and clean volumes:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run docker:down
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Validate locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run lint
+npm test
+npm run build
+```
 
-## Deploy on Vercel
+## Useful Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev`
+- `npm run build`
+- `npm run start`
+- `npm run lint`
+- `npm test`
+- `npm run test:coverage`
+- `npm run db:generate`
+- `npm run db:push`
+- `npm run docker:up`
+- `npm run docker:down`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API Surface (High Level)
+
+- Auth routes: register, login, logout, session.
+- Game routes: create game profile, run game actions, fetch state, fetch leaderboard.
+
+## Status
+
+The project is actively evolving. The detailed as-is scope document is the source of truth for what is implemented right now.
