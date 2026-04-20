@@ -14,6 +14,7 @@ import type {
   Terrain,
   TargetZone,
 } from "../../lib/useGameStore";
+import { NpcAvatar, getNpcAvatarSrc } from "./NpcAvatar";
 import { TERRAIN_DESCRIPTIONS } from "./combatTerrains";
 
 // ---------------------------------------------------------------------------
@@ -527,8 +528,15 @@ export default function CombatOverlay({
               )}
             </div>
 
-            {/* Enemy silhouette */}
+            {/* Enemy portrait + silhouette */}
             <div className="flex flex-col items-center">
+              <p className="text-xs text-stone-400 mb-2 uppercase tracking-wide">Enemy</p>
+              <NpcAvatar name={activeCombat.enemyName} />
+              <p className="mt-3 text-[11px] text-stone-500 text-center max-w-36">
+                {getNpcAvatarSrc(activeCombat.enemyName)
+                  ? "Known foe portrait"
+                  : "No portrait yet for this enemy"}
+              </p>
               <p className="text-xs text-stone-400 mb-2 uppercase tracking-wide">Target Zone</p>
               <EnemySilhouette selected={selectedZone} onSelect={setSelectedZone} />
             </div>
